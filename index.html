@@ -586,9 +586,17 @@
       document.getElementById('sfxIcon').textContent = sfxEnabled ? "🔔" : "🔕";
     }
 
+    let lastFireworkSoundTime = 0;
     function playFireworkSound() {
-      if (sfxEnabled && fireworkNoise && Tone.context.state === 'running') {
-        fireworkNoise.triggerAttackRelease("16n");
+      if (!sfxEnabled || !fireworkNoise || Tone.context.state !== 'running') return;
+      try {
+        const now = Tone.now();
+        // ป้องกัน Error: Start time must be strictly greater than previous start time
+        const startTime = Math.max(now, lastFireworkSoundTime + 0.06);
+        fireworkNoise.triggerAttackRelease("16n", startTime);
+        lastFireworkSoundTime = startTime;
+      } catch (err) {
+        // ข้ามหากเสียงชนกันถี่เกินไป
       }
     }
 
